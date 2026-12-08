@@ -9,7 +9,11 @@ Ablauf:
 
 Aufruf:
     python fetch.py            # nutzt den Cache, lädt nur Fehlendes
-    python fetch.py --refresh  # lädt ESMA, SMARD-Index und das laufende Jahr neu
+    python fetch.py --refresh  # lädt ESMA, SMARD-Index und laufende Jahre neu
+
+Achtung: Ohne --out wird data/clean/weekly.csv überschrieben, der eingefrorene
+Stand der Analyse. Der Wochenbetrieb schreibt deshalb woanders hin:
+    python fetch.py --refresh --raw-dir build/raw --out build/weekly.csv
 """
 
 from __future__ import annotations
@@ -324,6 +328,20 @@ def add_prices(weekly, daily_prices):
     return out
 
 
+def chunk_is_final(next_chunk_ms, fetched_at_utc):
+    """True, wenn eine SMARD-Datei erst nach dem Ende ihres Zeitraums geladen wurde.
+
+    Eine Jahresdatei ändert sich, solange ihr Jahr läuft. Nur wenn sie nach
+    dem Beginn der nächsten Datei geladen wurde, ist sie vollständig und muss
+    nie wieder abgefragt werden. Die neueste Datei (kein Nachfolger) ist nie
+    vollständig.
+    """
+    if next_chunk_ms is None or fetched_at_utc is None:
+        return False
+    fetched = datetime.fromisoformat(fetched_at_utc)
+    return fetched.timestamp() * 1000 >= next_chunk_ms
+
+
 def select_smard_chunks(index_timestamps, first_day, last_day):
     """Wählt die Jahresdateien aus, die den Zeitraum first_day..last_day abdecken."""
     stamps = sorted(index_timestamps)
@@ -340,8 +358,14 @@ def select_smard_chunks(index_timestamps, first_day, last_day):
 # Ablauf
 # --------------------------------------------------------------------------
 
-def load_esma_docs(refresh=False, session=None):
-    raw = fetch_cached(ESMA_URL, ESMA_RAW, params=ESMA_PARAMS, refresh=refresh, session=session)
+def read_manifest(raw_dir):
+    path = Path(raw_dir) / "manifest.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def load_esma_docs(raw_dir=RAW_DIR, refresh=False, session=None):
+    path = Path(raw_dir) / ESMA_RAW.name
+    raw = fetch_cached(ESMA_URL, path, params=ESMA_PARAMS, refresh=refresh, session=session)
     response = json.loads(raw)["response"]
     if response["numFound"] != len(response["docs"]):
         raise ValueError(
@@ -351,41 +375,46 @@ def load_esma_docs(refresh=False, session=None):
     return response["docs"]
 
 
-def load_smard_daily(first_day, last_day, refresh=False, session=None):
+def load_smard_daily(first_day, last_day, raw_dir=RAW_DIR, refresh=False, session=None):
+    raw_dir = Path(raw_dir)
     index_raw = fetch_cached(
-        f"{SMARD_BASE}/index_day.json", SMARD_INDEX_RAW, refresh=refresh, session=session
+        f"{SMARD_BASE}/index_day.json", raw_dir / SMARD_INDEX_RAW.name, refresh=refresh, session=session
     )
-    timestamps = json.loads(index_raw)["timestamps"]
+    timestamps = sorted(json.loads(index_raw)["timestamps"])
     chunks = select_smard_chunks(timestamps, first_day, last_day)
+    manifest = read_manifest(raw_dir)
     payloads = []
     for ms in chunks:
-        # Abgeschlossene Jahre ändern sich nicht mehr; nur das neueste Jahr
-        # wird bei --refresh neu geladen.
-        is_latest = ms == max(timestamps)
+        name = f"smard_4169_DE-LU_day_{ms}.json"
+        position = timestamps.index(ms)
+        next_ms = timestamps[position + 1] if position + 1 < len(timestamps) else None
+        fetched_at = manifest.get(name, {}).get("fetched_at_utc")
+        # Nur Dateien neu laden, deren Jahr beim letzten Abruf noch lief.
+        # So kommen nach Neujahr auch die letzten Dezembertage des Vorjahres an.
         raw = fetch_cached(
             f"{SMARD_BASE}/4169_DE-LU_day_{ms}.json",
-            RAW_DIR / f"smard_4169_DE-LU_day_{ms}.json",
-            refresh=refresh and is_latest,
+            raw_dir / name,
+            refresh=refresh and not chunk_is_final(next_ms, fetched_at),
             session=session,
         )
         payloads.append(json.loads(raw))
     return parse_smard_days(payloads)
 
 
-def build_weekly(refresh=False):
+def build_weekly(refresh=False, raw_dir=RAW_DIR):
     session = requests.Session()
     print("ESMA-Positionen ...")
-    positions = parse_esma(load_esma_docs(refresh=refresh, session=session))
+    positions = parse_esma(load_esma_docs(raw_dir=raw_dir, refresh=refresh, session=session))
     first_day = positions["ref_date"].min() - timedelta(days=PRICE_WINDOW_DAYS - 1)
     last_day = positions["ref_date"].max()
     print("SMARD-Preise ...")
-    daily = load_smard_daily(first_day, last_day, refresh=refresh, session=session)
+    daily = load_smard_daily(first_day, last_day, raw_dir=raw_dir, refresh=refresh, session=session)
     return add_prices(positions, daily)
 
 
-def summarize(weekly):
+def summarize(weekly, out_path=WEEKLY_CSV):
     main = weekly[weekly["regime"] == "mwh_main"]
-    print(f"\n{WEEKLY_CSV.relative_to(ROOT)}: {len(weekly)} Zeilen, {len(weekly.columns)} Spalten")
+    print(f"\n{out_path}: {len(weekly)} Zeilen, {len(weekly.columns)} Spalten")
     print(f"Zeitraum: {weekly['ref_date'].min()} bis {weekly['ref_date'].max()}")
     print("Regime:", weekly["regime"].value_counts().to_dict())
     flags = [c for c in weekly.columns if c.startswith("flag_")]
@@ -398,14 +427,22 @@ def main():
     parser.add_argument(
         "--refresh",
         action="store_true",
-        help="ESMA, SMARD-Index und das laufende SMARD-Jahr neu laden",
+        help="ESMA, SMARD-Index und noch nicht abgeschlossene SMARD-Jahre neu laden",
+    )
+    parser.add_argument(
+        "--out", type=Path, default=WEEKLY_CSV,
+        help="Zieldatei der Wochentabelle (Standard: data/clean/weekly.csv, der Analysestand)",
+    )
+    parser.add_argument(
+        "--raw-dir", type=Path, default=RAW_DIR,
+        help="Ordner für die Rohantworten (Standard: data/raw)",
     )
     args = parser.parse_args()
 
-    weekly = build_weekly(refresh=args.refresh)
-    CLEAN_DIR.mkdir(parents=True, exist_ok=True)
-    weekly.to_csv(WEEKLY_CSV, index=False)
-    summarize(weekly)
+    weekly = build_weekly(refresh=args.refresh, raw_dir=args.raw_dir)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    weekly.to_csv(args.out, index=False)
+    summarize(weekly, args.out)
 
 
 if __name__ == "__main__":
