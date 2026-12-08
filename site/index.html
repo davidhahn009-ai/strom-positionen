@@ -16,8 +16,16 @@
   <p class="stand" id="stand"></p>
 </header>
 
+<nav class="tabs" aria-label="Ansichten">
+  <a href="#woche" id="tab-woche">Diese Woche</a>
+  <a href="#positionen" id="tab-positionen">Positionen</a>
+  <a href="#kennzahlen" id="tab-kennzahlen">Kennzahlen</a>
+  <a href="#daten" id="tab-daten">Über die Daten</a>
+</nav>
+
 <main>
-<section id="woche" aria-labelledby="h-woche">
+<div class="panel" id="woche" aria-labelledby="tab-woche">
+<section id="woche-inhalt" aria-labelledby="h-woche">
   <h2 id="h-woche">Diese Woche</h2>
   <p id="woche-meta" class="meta"></p>
   <ul id="woche-hinweise" class="hinweise"></ul>
@@ -34,7 +42,20 @@
   <p id="woche-preis" class="meta"></p>
 </section>
 
-<section id="positionen" aria-labelledby="h-positionen">
+<section id="aenderungen" aria-labelledby="h-aenderungen" hidden>
+  <h2 id="h-aenderungen">Änderungen</h2>
+  <p>Werte bereits veröffentlichter Wochen, die sich seit dem letzten Lauf geändert haben, etwa durch Nachmeldungen im Register.</p>
+  <div class="table-wrap">
+    <table id="aenderungen-tabelle">
+      <thead><tr><th scope="col">Stichtag</th><th scope="col">festgestellt am</th><th scope="col">Veröffentlichung laut Register</th><th scope="col">betroffen</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+</div>
+
+<div class="panel" id="positionen" aria-labelledby="tab-positionen">
+<section id="netto" aria-labelledby="h-positionen">
   <h2 id="h-positionen">Netto-Positionen und Akteure je Gruppe</h2>
   <p>Netto = Long − Short. Über null hält die Gruppe mehr Kauf- als Verkaufspositionen. Darunter steht, wie viele Akteure die Gruppe in derselben Woche hatte. Lücken bedeuten: Die Gruppe hatte weniger als fünf Akteure und wurde nicht veröffentlicht.</p>
   <ul class="legend" id="legend-gruppen"></ul>
@@ -50,8 +71,10 @@
   <ul class="legend" id="legend-preis"></ul>
   <div class="chart" id="chart-price" role="img" aria-label="Liniendiagramm des Day-Ahead-Preises seit April 2023"></div>
 </section>
+</div>
 
-<section id="kennzahlen" aria-labelledby="h-kennzahlen">
+<div class="panel" id="kennzahlen" aria-labelledby="tab-kennzahlen">
+<section id="kennzahlen-inhalt" aria-labelledby="h-kennzahlen">
   <h2 id="h-kennzahlen">Kennzahlen</h2>
   <p class="notice"><strong>Beschreibende Kennzahlen.</strong> Sie zeigen, wo eine Position im Vergleich zu ihrer eigenen Vergangenheit steht. Die eigene Analyse fand keinen nachweisbaren Vorlauf der Positionen vor dem Preis (<a class="repo-link" href="#">README</a>).</p>
   <p id="kz-caption" class="meta"></p>
@@ -98,19 +121,10 @@
     <dd>Die Hauptkennzahl ist die Summe der Finanzakteure. Zwischen „Wertpapierfirmen und Kreditinstitute“ und „Investmentfonds“ springen gelegentlich große Blöcke von einer Gruppe in die andere. Extreme Werte einer dieser Gruppen können daher von der Einteilung kommen; deshalb werden sie nicht markiert, und die Summen sind aussagekräftiger.</dd>
   </dl>
 </section>
+</div>
 
-<section id="aenderungen" aria-labelledby="h-aenderungen" hidden>
-  <h2 id="h-aenderungen">Änderungen</h2>
-  <p>Werte bereits veröffentlichter Wochen, die sich seit dem letzten Lauf geändert haben, etwa durch Nachmeldungen im Register.</p>
-  <div class="table-wrap">
-    <table id="aenderungen-tabelle">
-      <thead><tr><th scope="col">Stichtag</th><th scope="col">festgestellt am</th><th scope="col">Veröffentlichung laut Register</th><th scope="col">betroffen</th></tr></thead>
-      <tbody></tbody>
-    </table>
-  </div>
-</section>
-
-<section id="daten" aria-labelledby="h-daten">
+<div class="panel" id="daten" aria-labelledby="tab-daten">
+<section id="daten-inhalt" aria-labelledby="h-daten">
   <h2 id="h-daten">Über die Daten</h2>
   <h3>Gruppen</h3>
   <p>Die Gruppen sind die Meldekategorien aus Art. 58 Abs. 4 MiFID II: Wertpapierfirmen und Kreditinstitute, Investmentfonds (inkl. Hedgefonds), sonstige Finanzinstitute (z. B. Versicherungen), kommerzielle Unternehmen und Betreiber mit Emissions-Compliance-Pflichten. Die letzte Gruppe betrifft nur Emissionszertifikate und ist hier nie sichtbar. Die Einteilung sagt nichts über die Absicht: Auch Banken sichern Kundengeschäfte ab.</p>
@@ -125,6 +139,7 @@
     <li>Die Aufteilung zwischen Wertpapierfirmen und Investmentfonds springt gelegentlich um größere Blöcke; Summen über beide Gruppen sind stabiler als jede einzelne.</li>
   </ul>
 </section>
+</div>
 </main>
 
 <footer>

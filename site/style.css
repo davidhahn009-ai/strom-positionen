@@ -94,3 +94,32 @@ tfoot td { border-top: 1px solid var(--axis); border-bottom: none; font-weight: 
 .main-row td { background: #f9f9f9; font-weight: 600; }
 .tag { display: inline-block; margin-left: 8px; padding: 0 6px; border: 1px solid var(--axis); border-radius: 4px; font-size: 0.75rem; font-weight: 600; color: var(--ink-2); }
 .row-note { font-size: 0.8rem; font-weight: 400; color: var(--ink-2); max-width: 40ch; margin-top: 2px; }
+
+/* Tabs: ohne JavaScript ist die Leiste ein Inhaltsverzeichnis, alle Abschnitte bleiben sichtbar */
+.tabs {
+  max-width: 1040px;
+  margin: 16px auto 0;
+  padding: 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--axis);
+}
+.tabs a {
+  padding: 8px 14px;
+  color: var(--ink-2);
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  margin-bottom: -1px;
+}
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--surface);
+  border-color: var(--axis);
+  border-bottom: 1px solid var(--surface);
+}
+.panel[hidden] { display: none; }

@@ -281,11 +281,35 @@
     ])],
     [0, 100]);
 
+  // ---------- Tabs: Auswahl über den URL-Anker, z. B. index.html#kennzahlen
+  const TAB_IDS = ["woche", "positionen", "kennzahlen", "daten"];
+  const resizeCharts = () => charts.forEach(([c, target, h]) => {
+    if (target.clientWidth > 0) c.setSize({ width: target.clientWidth, height: h });
+  });
+  function showTab() {
+    const wanted = location.hash.slice(1);
+    const active = TAB_IDS.includes(wanted) ? wanted : TAB_IDS[0];
+    for (const id of TAB_IDS) {
+      document.getElementById(id).hidden = id !== active;
+      const link = document.getElementById("tab-" + id);
+      if (id === active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    resizeCharts(); // Diagramme in vorher verborgenen Tabs haben erst jetzt eine Breite
+  }
+  document.body.classList.add("has-tabs");
+  window.addEventListener("hashchange", () => { showTab(); window.scrollTo(0, 0); });
+  showTab();
+  // Der Browser springt beim Laden zum Anker; bei einem Tab soll die Tab-Leiste sichtbar bleiben.
+  window.addEventListener("load", () => {
+    if (TAB_IDS.includes(location.hash.slice(1))) window.scrollTo(0, 0);
+  });
+
   // Diagramme an die Fensterbreite anpassen
   let resizeTimer;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => charts.forEach(([c, target, h]) => c.setSize({ width: target.clientWidth, height: h })), 100);
+    resizeTimer = setTimeout(resizeCharts, 100);
   });
 
 })();
