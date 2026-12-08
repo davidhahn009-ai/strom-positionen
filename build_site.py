@@ -33,7 +33,7 @@ import validate
 
 ROOT = Path(__file__).resolve().parent
 SITE_DIR = ROOT / "site"
-REPO_URL = "README.md"  # wird beim Veröffentlichen durch die Repo-Adresse ersetzt
+REPO_URL = "../README.md"  # lokal; beim Veröffentlichen durch die Repo-Adresse ersetzen
 
 GROUP_LABELS = {
     "ifi": "Wertpapierfirmen und Kreditinstitute",
