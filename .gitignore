@@ -1,0 +1,9 @@
+# Rohdaten (werden von fetch.py neu geladen) und virtuelle Umgebung
+data/raw/
+.venv/
+
+# Zwischendateien
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
