@@ -117,11 +117,12 @@ Achtung: `fetch.py` überschreibt `data/clean/weekly.csv`. In einem frischen Klo
 | `data/raw/` | Rohantworten (nicht im Repository) |
 | `validate.py` | Prüfung der Wochentabelle vor dem Veröffentlichen |
 | `build_site.py` | baut die Daten der Wochenseite (`site/data/`) |
+| `metrics.py` | beschreibende Kennzahlen für die Seite (COT-Index, Z-Score, Richtung, Gesamtposition) |
 | `site/` | Wochenseite: `index.html`, `app.js`, `style.css`, uPlot 1.6.32 (MIT) in `site/vendor/` |
 
 ## Wochenseite
 
-Eine statische Seite zeigt die aktuellen Positionen je Gruppe neben dem Day-Ahead-Preis. Wochenbetrieb, lokal:
+Eine statische Seite zeigt die aktuellen Positionen je Gruppe neben dem Day-Ahead-Preis. Die Ansicht „Kennzahlen“ beschreibt, wo die Positionen im Vergleich zu ihrer eigenen Vergangenheit stehen; sie gibt keine Signale, denn die Auswertung oben fand keinen nachweisbaren Vorlauf. Wochenbetrieb, lokal:
 
 ```bash
 .venv/bin/python fetch.py --refresh --raw-dir build/raw --out build/weekly.csv

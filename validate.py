@@ -22,6 +22,7 @@ from pathlib import Path
 import pandas as pd
 
 import fetch
+import metrics
 
 MAX_AGE_DAYS = 14  # neuester Stichtag älter als das: Hinweis "Daten veraltet"
 # Bekannte Altlast: am 18.03.2022 meldet das Register die Einheit "OTHER",
@@ -130,6 +131,13 @@ def check(new, previous=None, today=None):
     complete = new["price_n_days"] == fetch.PRICE_WINDOW_DAYS
     if (complete != new["price_mean"].notna()).any():
         failures.append("Wochenpreis vorhanden, obwohl Tage fehlen (oder umgekehrt)")
+
+    # --- Kennzahlen (nur wenn die Tabelle selbst in Ordnung ist)
+    if not failures:
+        try:
+            failures += [f"Kennzahlen: {text}" for text in metrics.check(metrics.metrics_frame(new))]
+        except Exception as exc:  # jede Ausnahme hier heißt: nicht veröffentlichen
+            failures.append(f"Kennzahlen nicht berechenbar: {exc}")
 
     # --- Vergleich mit dem zuletzt veröffentlichten Stand
     new_weeks, changed = [], []

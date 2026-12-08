@@ -162,7 +162,7 @@
   };
   const axisStyle ={ stroke: INK2, grid: { stroke: GRID, width: 1 }, ticks: { stroke: AXIS, width: 1 } };
   const charts = [];
-  function makeChart(id, height, series, data, yLabel, yFormat, plugins) {
+  function makeChart(id, height, series, data, yLabel, yFormat, plugins, yRange) {
     const target = document.getElementById(id);
     const chart = new uPlot({
       width: target.clientWidth,
@@ -171,7 +171,7 @@
       fmtDate: (tpl) => uPlot.fmtDate(tpl, DE_NAMES),
       cursor: { sync: { key: "wochen" }, points: { size: 8 }, drag: { x: false, y: false } },
       legend: { show: false },
-      scales: { x: { time: true } },
+      scales: yRange ? { x: { time: true }, y: { range: yRange } } : { x: { time: true } },
       axes: [
         { ...axisStyle },
         { ...axisStyle, label: yLabel, labelSize: 22, size: 60, values: (u, vals) => vals.map(yFormat) },
@@ -218,6 +218,64 @@
       tipRow(INK2, "Tagespreis am Stichtag", eur(T.price_ref_day[i]), true),
     ])]);
 
+
+  // ---------- Kennzahlen (Version 1.1)
+  const K = D.metrics;
+  const gwh = (mwh) => (mwh == null ? DASH : nf1.format(mwh / 1e3));
+  document.getElementById("kz-caption").textContent =
+    `Stand am Stichtag ${isoDate(K.ref_date)}. Ein Strich heißt: zu wenig Wochen seit dem Startpunkt der Reihe, oder Werte fehlen.`;
+  const lage = document.querySelector("#kz-lage tbody");
+  const groesse = document.querySelector("#kz-groesse tbody");
+  for (const r of K.rows) {
+    const z = r.z52 == null ? DASH : nf2.format(r.z52);
+    let direction = DASH;
+    if (r.divergence != null) direction = r.divergence ? "gegenläufig" : "gleichläufig";
+    lage.append(el("tr", {},
+      el("td", {}, r.label),
+      el("td", { class: "num" }, r.net == null ? DASH : signed(twh(r.net), r.net)),
+      el("td", { class: "num" }, r.cot52 == null ? DASH : nf0.format(r.cot52)),
+      el("td", { class: "num" }, r.cot156 == null ? DASH : nf0.format(r.cot156)),
+      el("td", { class: "num" + (r.z_marked ? " marked" : "") }, r.z_marked ? "◆ " + z : z),
+    ));
+    groesse.append(el("tr", {},
+      el("td", {}, r.label),
+      el("td", { class: "num" }, r.d12 == null ? DASH : signed(twh(r.d12), r.d12)),
+      el("td", {}, direction),
+      el("td", { class: "num" }, r.persons == null ? DASH : nf0.format(r.persons)),
+      el("td", { class: "num" }, gwh(r.gross_per_actor)),
+      el("td", { class: "num" }, r.net_per_actor == null ? DASH : signed(gwh(r.net_per_actor), r.net_per_actor)),
+    ));
+  }
+  if (K.price_d12 == null) {
+    const note = document.getElementById("kz-richtung");
+    note.hidden = false;
+    note.textContent = "Richtung ggü. Preis: diese Woche nicht berechenbar, weil das Day-Ahead-Wochenmittel am Stichtag oder 12 Wochen davor fehlt.";
+  }
+  const oi = K.oi;
+  const oiChange = (w) => oi["d" + w] == null ? DASH :
+    `${signed(twh(oi["d" + w]), oi["d" + w])}\u00a0TWh (${signed(nf1.format(oi["d" + w + "_pct"]), oi["d" + w + "_pct"])}\u00a0%)`;
+  document.getElementById("kz-oi").textContent =
+    `Gesamtposition (Summe Long) am Stichtag: ${oi.total == null ? DASH : twh(oi.total) + "\u00a0TWh"} · ` +
+    `Veränderung 4 Wochen: ${oiChange(4)} · 12 Wochen: ${oiChange(12)}`;
+
+  const H = K.history;
+  const VIOLET = "#6a4ce2";
+  const cotSeries = [
+    ["spec_ifi_ifu_cot156", "ohne Sonstige (ifi + ifu), 3 Jahre", VIOLET, true],
+    ["spec_ifi_ifu_cot52", "ohne Sonstige (ifi + ifu), 52 Wochen", VIOLET, false],
+    ["spec_cot52", "Finanzakteure (ifi + ifu + oth), 52 Wochen", INK, false],
+  ];
+  legend("legend-kz", cotSeries.map(([, label, color, dashed]) => [color, label, dashed]));
+  makeChart("chart-cot", 220,
+    cotSeries.map(([, label, color, dashed]) => ({ label, stroke: color, width: dashed ? 1.5 : 2, dash: dashed ? [4, 3] : undefined, spanGaps: false, points: { show: false } })),
+    [H.t, ...cotSeries.map(([key]) => H[key])],
+    "COT-Index", (v) => nf0.format(v),
+    [tooltipPlugin((i) => [
+      el("div", { class: "tip-date" }, "Stichtag " + tsDate(H.t[i])),
+      ...cotSeries.map(([key, label, color, dashed]) => tipRow(color, label, H[key][i] == null ? DASH : nf0.format(H[key][i]), dashed)),
+    ])],
+    [0, 100]);
+
   // Diagramme an die Fensterbreite anpassen
   let resizeTimer;
   window.addEventListener("resize", () => {
@@ -225,5 +283,4 @@
     resizeTimer = setTimeout(() => charts.forEach(([c, target, h]) => c.setSize({ width: target.clientWidth, height: h })), 100);
   });
 
-  window.STROM_CHARTS = charts.map(([c]) => c); // für die Kennzahlen-Ansicht (Version 1.1)
 })();

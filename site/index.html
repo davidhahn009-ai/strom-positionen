@@ -51,6 +51,54 @@
   <div class="chart" id="chart-price" role="img" aria-label="Liniendiagramm des Day-Ahead-Preises seit April 2023"></div>
 </section>
 
+<section id="kennzahlen" aria-labelledby="h-kennzahlen">
+  <h2 id="h-kennzahlen">Kennzahlen</h2>
+  <p class="notice"><strong>Beschreibende Kennzahlen.</strong> Sie zeigen, wo eine Position im Vergleich zu ihrer eigenen Vergangenheit steht. Die eigene Analyse fand keinen nachweisbaren Vorlauf der Positionen vor dem Preis (<a class="repo-link" href="#">README</a>).</p>
+  <p id="kz-caption" class="meta"></p>
+  <h3>Lage im eigenen Verlauf</h3>
+  <div class="table-wrap">
+    <table id="kz-lage">
+      <thead>
+        <tr><th scope="col">Reihe</th><th scope="col" class="num">Netto (TWh)</th><th scope="col" class="num">COT-Index 52 Wochen</th><th scope="col" class="num">COT-Index 3 Jahre</th><th scope="col" class="num">Z-Score 52 Wochen</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <h3>Veränderung und Größe</h3>
+  <div class="table-wrap">
+    <table id="kz-groesse">
+      <thead>
+        <tr><th scope="col">Reihe</th><th scope="col" class="num">Netto, Veränd. 12 Wochen (TWh)</th><th scope="col">Richtung ggü. Preis, 12 Wochen</th><th scope="col" class="num">Akteure</th><th scope="col" class="num">Ø Brutto je Akteur (GWh)</th><th scope="col" class="num">Ø Netto je Akteur (GWh)</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p id="kz-richtung" class="meta" hidden></p>
+  <p id="kz-oi" class="meta"></p>
+
+  <h3>COT-Index über die Zeit</h3>
+  <ul class="legend" id="legend-kz"></ul>
+  <div class="chart" id="chart-cot" role="img" aria-label="Liniendiagramm des COT-Index der Finanzakteure, 0 bis 100"></div>
+
+  <h3>So sind die Kennzahlen berechnet</h3>
+  <dl class="defs">
+    <dt>COT-Index</dt>
+    <dd>(aktuell − Minimum) / (Maximum − Minimum) × 100 über die letzten 52 Wochen bzw. 3 Jahre (156 Wochen), die aktuelle Woche eingeschlossen. 0 heißt: niedrigster Wert im Zeitraum, 100: höchster. Der Name stammt von den „Commitments of Traders“-Berichten der US-Aufsicht CFTC.</dd>
+    <dt>Z-Score</dt>
+    <dd>(aktuell − Mittelwert) / Standardabweichung über 52 Wochen. ◆ markiert Werte ab einem Betrag von 1,5: Die Position liegt ungewöhnlich weit vom Jahresmittel entfernt. Bei sechs Reihen und wöchentlichen Daten kommt das auch ohne besonderen Anlass regelmäßig vor.</dd>
+    <dt>Richtung 12 Wochen</dt>
+    <dd>Vergleicht, ob Netto-Position und Day-Ahead-Wochenmittel über 12 Wochen in dieselbe Richtung gelaufen sind („gleichläufig“) oder in verschiedene („gegenläufig“). Der Day-Ahead-Preis ist nur eine Näherung, nicht der Future-Preis. Fehlt einer der Preiswerte, bleibt das Feld leer.</dd>
+    <dt>Ø je Akteur</dt>
+    <dd>Gruppensumme geteilt durch die Zahl der Akteure. Brutto = Long + Short. Die Zahl der Akteure zählt Long- und Short-Halter zusammen; die Werte sind daher nur grobe Durchschnitte.</dd>
+    <dt>Gesamtposition</dt>
+    <dd>Summe aller Long-Positionen der veröffentlichten Gruppen, nur in Wochen, in denen die vier Gruppen ifi, ifu, oth und com sichtbar sind.</dd>
+    <dt>Wann ein Wert fehlt</dt>
+    <dd>Kein Fenster reicht über den Wechsel von Lots zu MWh (21.04.2023). Reihen mit „Sonstige Finanzinstitute“ beginnen erst am 30.05.2025, weil die Gruppe vorher oft nicht veröffentlicht wurde. Fehlen in einem Fenster mehr als zwei Wochen, bleibt der Wert leer; nichts wird aufgefüllt.</dd>
+    <dt>Vorsicht bei einzelnen Gruppen</dt>
+    <dd>Zwischen „Wertpapierfirmen und Kreditinstitute“ und „Investmentfonds“ springen gelegentlich große Blöcke von einer Gruppe in die andere. Extreme Werte einer dieser Gruppen können daher von der Einteilung kommen; die Summen sind stabiler.</dd>
+  </dl>
+</section>
+
 <section id="aenderungen" aria-labelledby="h-aenderungen" hidden>
   <h2 id="h-aenderungen">Änderungen</h2>
   <p>Werte bereits veröffentlichter Wochen, die sich seit dem letzten Lauf geändert haben, etwa durch Nachmeldungen im Register.</p>

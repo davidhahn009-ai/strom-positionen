@@ -115,3 +115,19 @@ def test_cli_exit_code(tmp_path, weekly, monkeypatch):
         validate.main()
     assert exit_info.value.code == 1
     assert (tmp_path / "r.json").exists()
+
+
+def test_metric_problem_stops_publication(weekly, monkeypatch):
+    monkeypatch.setattr("metrics.check", lambda m: ["COT-Index außerhalb 0–100"])
+    report = validate.check(weekly, today=TODAY)
+    assert report["status"] == "fail"
+    assert any(f.startswith("Kennzahlen:") for f in report["failures"])
+
+
+def test_metric_crash_stops_publication(weekly, monkeypatch):
+    def broken(_):
+        raise ValueError("zwei Stichtage in derselben Woche")
+    monkeypatch.setattr("metrics.metrics_frame", broken)
+    report = validate.check(weekly, today=TODAY)
+    assert report["status"] == "fail"
+    assert any("nicht berechenbar" in f for f in report["failures"])

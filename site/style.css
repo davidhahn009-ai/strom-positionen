@@ -86,3 +86,8 @@ tfoot td { border-top: 1px solid var(--axis); border-bottom: none; font-weight: 
   header, main, footer { padding: 0 10px; }
   section, footer { padding: 14px; }
 }
+
+.defs dt { font-weight: 600; margin-top: 10px; }
+.defs dd { margin: 2px 0 0; max-width: 75ch; }
+.marked { font-weight: 600; }
+#kz-lage th, #kz-groesse th { font-size: 0.85rem; }

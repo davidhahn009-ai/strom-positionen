@@ -28,6 +28,7 @@ from pathlib import Path
 import pandas as pd
 
 import fetch
+import metrics
 import validate
 
 ROOT = Path(__file__).resolve().parent
@@ -141,6 +142,7 @@ def build(weekly_path, site_dir=SITE_DIR, today=None):
         "latest": latest_table(weekly),
         "series": chart_series(weekly),
         "changes": changes,
+        "metrics": metrics.site_metrics(weekly),
         "warnings": report["warnings"],
     }
 
