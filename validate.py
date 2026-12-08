@@ -27,7 +27,6 @@ MAX_AGE_DAYS = 14  # neuester Stichtag älter als das: Hinweis "Daten veraltet"
 # Bekannte Altlast: am 18.03.2022 meldet das Register die Einheit "OTHER",
 # mitten in der Lots-Zeit (Woche wird nicht ausgewertet und nicht angezeigt).
 KNOWN_UNIT_EXCEPTIONS = ["2022-03-18"]
-VALUE_COLUMNS =[f"{g}_{k}" for g in fetch.GROUPS for k in ("long", "short", "persons")]
 REQUIRED_COLUMNS = (
     ["ref_date", "regime", "unit_raw", "unit", "status", "pub_datetime_utc", "masked_groups",
      "sum_long", "sum_short", "imbalance", "spec_net", "spec_net_ifi_ifu", "days_since_prev",
@@ -52,6 +51,41 @@ def load(path):
 
 def _dates(series):
     return [d.strftime("%Y-%m-%d") for d in series]
+
+
+def _differs(a, b, tolerance=0.0):
+    same = (a == b) | (a.isna() & b.isna())
+    if tolerance:
+        same |= (a - b).abs() <= tolerance
+    return ~same
+
+
+def diff_weeks(new, previous):
+    """Bereits veröffentlichte Wochen, deren Werte sich geändert haben.
+
+    Liefert je geänderter Woche: Stichtag, betroffene Gruppen, ob sich der
+    Wochenpreis geändert hat, sowie Status und Veröffentlichungszeit laut
+    Register (bei einer Nachmeldung ist das der Zeitpunkt der Änderung).
+    """
+    both = new.merge(previous, on="ref_date", suffixes=("", "_prev"))
+    changes = []
+    for _, row in both.iterrows():
+        one = pd.DataFrame([row])
+        groups = [
+            g for g in fetch.GROUPS
+            if any(_differs(one[f"{g}_{k}"], one[f"{g}_{k}_prev"]).iloc[0] for k in ("long", "short", "persons"))
+        ]
+        price = bool(_differs(one["price_mean"], one["price_mean_prev"], tolerance=1e-6).iloc[0])
+        if groups or price:
+            changes.append({
+                "ref_date": f"{row['ref_date']:%Y-%m-%d}",
+                "groups": groups,
+                "price_changed": price,
+                "status": row["status"],
+                "register_pub_utc": row["pub_datetime_utc"],
+                "previous_pub_utc": row["pub_datetime_utc_prev"],
+            })
+    return changes
 
 
 def check(new, previous=None, today=None):
@@ -104,14 +138,7 @@ def check(new, previous=None, today=None):
         if lost:
             failures.append(f"{len(lost)} bereits veröffentlichte Stichtage fehlen, z. B. {lost[0]:%Y-%m-%d}")
         new_weeks = _dates(sorted(set(new["ref_date"]) - set(previous["ref_date"])))
-        both = new.merge(previous, on="ref_date", suffixes=("", "_prev"))
-        for col in VALUE_COLUMNS + ["price_mean"]:
-            a, b = both[col], both[f"{col}_prev"]
-            diff = ~((a == b) | (a.isna() & b.isna()))
-            if col == "price_mean":
-                diff &= ~((a - b).abs() < 1e-6)
-            changed += _dates(both.loc[diff, "ref_date"])
-        changed = sorted(set(changed))
+        changed = [c["ref_date"] for c in diff_weeks(new, previous)]
         if changed:
             warnings.append(f"Werte bereits veröffentlichter Wochen geändert (Nachmeldung oder Korrektur): {changed}")
 

@@ -1,0 +1,88 @@
+:root {
+  --plane: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --main-window: #efecfb;
+  --link: #1757ac;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--plane);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+header, main, footer {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+header { padding-top: 32px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 8px; }
+h2 { font-size: 1.25rem; margin: 0 0 8px; }
+h3 { font-size: 1rem; margin: 20px 0 6px; }
+p { margin: 0 0 12px; max-width: 75ch; }
+a { color: var(--link); }
+
+.lead { color: var(--ink-2); }
+.notice { background: var(--surface); border-left: 3px solid var(--ink); padding: 8px 12px; }
+.stand, .meta, .small { color: var(--ink-2); font-size: 0.9rem; }
+
+section, footer {
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+}
+footer { margin-bottom: 32px; font-size: 0.9rem; }
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+caption { text-align: left; color: var(--ink-2); font-size: 0.85rem; padding-bottom: 6px; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+thead th { border-bottom: 1px solid var(--axis); font-weight: 600; }
+tfoot td { border-top: 1px solid var(--axis); border-bottom: none; font-weight: 600; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.missing { color: var(--ink-2); font-style: italic; }
+
+.hinweise { margin: 0 0 12px; padding-left: 0; list-style: none; }
+.hinweise li { font-size: 0.9rem; }
+.hinweise li::before { content: "Hinweis: "; font-weight: 600; }
+
+.swatch { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.swatch.dashed { background: repeating-linear-gradient(90deg, var(--ink-2) 0 4px, transparent 4px 7px) !important; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; padding: 0; margin: 0 0 8px; font-size: 0.9rem; }
+
+.chart { position: relative; width: 100%; margin-bottom: 4px; }
+.chart .u-legend { display: none; }
+
+.tip {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.tip .tip-date { font-weight: 600; margin-bottom: 2px; }
+.tip .tip-flag { color: var(--ink-2); }
+.tip .tip-row .num { padding-left: 10px; }
+
+@media (max-width: 600px) {
+  header, main, footer { padding: 0 10px; }
+  section, footer { padding: 14px; }
+}

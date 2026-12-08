@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Positionen im deutschen Strom-Future</title>
+<meta name="description" content="Wöchentliche Positionen der Marktteilnehmer im EEX German Power Base Future neben dem Day-Ahead-Preis. Ein Lernprojekt, keine Handelsempfehlung.">
+<link rel="stylesheet" href="vendor/uplot-1.6.32/uPlot.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Positionen im deutschen Strom-Future</h1>
+  <p class="lead">Wer hält wie viel im EEX German Power Base Future (Produktcode DEBM)? Wöchentliche Positionsberichte nach Art. 58 MiFID II, daneben der Day-Ahead-Strompreis für Deutschland/Luxemburg.</p>
+  <p class="notice"><strong>Lernprojekt, keine Handelsempfehlung.</strong> Die Seite beschreibt Daten. Sie gibt keine Signale und keine Prognosen.</p>
+  <p class="stand" id="stand"></p>
+</header>
+
+<main>
+<section id="woche" aria-labelledby="h-woche">
+  <h2 id="h-woche">Diese Woche</h2>
+  <p id="woche-meta" class="meta"></p>
+  <ul id="woche-hinweise" class="hinweise"></ul>
+  <div class="table-wrap">
+    <table id="woche-tabelle">
+      <caption>Positionen je Gruppe am Stichtag, in Terawattstunden (1 TWh = 1 Mio. MWh)</caption>
+      <thead>
+        <tr><th scope="col">Gruppe</th><th scope="col" class="num">Long</th><th scope="col" class="num">Short</th><th scope="col" class="num">Netto</th><th scope="col" class="num">Netto, Veränderung zur Vorwoche</th><th scope="col" class="num">Akteure</th></tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot></tfoot>
+    </table>
+  </div>
+  <p id="woche-preis" class="meta"></p>
+</section>
+
+<section id="positionen" aria-labelledby="h-positionen">
+  <h2 id="h-positionen">Netto-Positionen und Akteure je Gruppe</h2>
+  <p>Netto = Long − Short. Über null hält die Gruppe mehr Kauf- als Verkaufspositionen. Darunter steht, wie viele Akteure die Gruppe in derselben Woche hatte. Lücken bedeuten: Die Gruppe hatte weniger als fünf Akteure und wurde nicht veröffentlicht.</p>
+  <ul class="legend" id="legend-gruppen"></ul>
+  <div class="chart" id="chart-net" role="img" aria-label="Liniendiagramm der Netto-Positionen je Gruppe seit April 2023"></div>
+  <h3>Anzahl der Akteure</h3>
+  <div class="chart" id="chart-persons" role="img" aria-label="Liniendiagramm der Anzahl der Akteure je Gruppe seit April 2023"></div>
+  <p class="small">Violett hinterlegt: ab 30.05.2025 sind alle vier Gruppen jede Woche sichtbar. Davor wurde „Sonstige Finanzinstitute“ oft nicht veröffentlicht. Vor dem 21.04.2023 meldete die Börse in Lots, die sich nicht in MWh umrechnen lassen; diese Zeit fehlt hier.</p>
+</section>
+
+<section id="preis" aria-labelledby="h-preis">
+  <h2 id="h-preis">Day-Ahead-Preis</h2>
+  <p>Der Preis für Strom am nächsten Tag, nicht der Preis des Futures (Future-Preise sind lizenzpflichtig). Das Wochenmittel umfasst die sieben Liefertage bis einschließlich Stichtag, nach Stunden gewichtet. Fehlt ein Tag, bleibt die Woche leer.</p>
+  <ul class="legend" id="legend-preis"></ul>
+  <div class="chart" id="chart-price" role="img" aria-label="Liniendiagramm des Day-Ahead-Preises seit April 2023"></div>
+</section>
+
+<section id="aenderungen" aria-labelledby="h-aenderungen" hidden>
+  <h2 id="h-aenderungen">Änderungen</h2>
+  <p>Werte bereits veröffentlichter Wochen, die sich seit dem letzten Lauf geändert haben, etwa durch Nachmeldungen im Register.</p>
+  <div class="table-wrap">
+    <table id="aenderungen-tabelle">
+      <thead><tr><th scope="col">Stichtag</th><th scope="col">festgestellt am</th><th scope="col">Veröffentlichung laut Register</th><th scope="col">betroffen</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="daten" aria-labelledby="h-daten">
+  <h2 id="h-daten">Über die Daten</h2>
+  <h3>Gruppen</h3>
+  <p>Die Gruppen sind die Meldekategorien aus Art. 58 Abs. 4 MiFID II: Wertpapierfirmen und Kreditinstitute, Investmentfonds (inkl. Hedgefonds), sonstige Finanzinstitute (z. B. Versicherungen), kommerzielle Unternehmen und Betreiber mit Emissions-Compliance-Pflichten. Die letzte Gruppe betrifft nur Emissionszertifikate und ist hier nie sichtbar. Die Einteilung sagt nichts über die Absicht: Auch Banken sichern Kundengeschäfte ab.</p>
+  <h3>Was die eigene Auswertung ergab</h3>
+  <p>Eine Auswertung von 75 Wochen fand keinen nachweisbaren Vorlauf oder Nachlauf der Positionen gegenüber dem Preis. Ein scheinbarer Vorlauf um eine Woche erwies sich als Rechenartefakt des Wochenmittels. Mit so wenigen Wochen sind schwache Zusammenhänge grundsätzlich nicht erkennbar. Details: <a class="repo-link" href="#">README des Projekts</a>.</p>
+  <h3>Einschränkungen</h3>
+  <ul>
+    <li>Day-Ahead-Preis statt Future-Preis. Die Positionen umfassen alle Laufzeiten von Tagen bis Jahren.</li>
+    <li>Summen je Gruppe, ein Schnappschuss pro Woche. Was innerhalb der Woche passiert, ist unsichtbar.</li>
+    <li>Gruppen mit weniger als fünf Akteuren werden nicht veröffentlicht.</li>
+    <li>Die Stichtage 27.03. bis 28.08.2026 wurden gesammelt am 08.09.2026 veröffentlicht. Wann Marktteilnehmer die Zahlen kannten, lässt sich daraus nicht ablesen.</li>
+    <li>Die Aufteilung zwischen Wertpapierfirmen und Investmentfonds springt gelegentlich um größere Blöcke; Summen über beide Gruppen sind stabiler als jede einzelne.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <h2>Quellen</h2>
+  <p><strong>Positionsdaten:</strong> Quelle: ESMA, Register der wöchentlichen Positionsberichte (Art. 58 MiFID II), <a href="https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_coder58">registers.esma.europa.eu</a>. Die Registerinformationen wurden hier umgerechnet und weiterverarbeitet: gefiltert auf ein Produkt, Netto-Positionen, Summen und Wochenveränderungen berechnet, unterdrückte Gruppen als fehlend behandelt. Die Originaldaten sind kostenlos im ESMA-Register abrufbar. Dieses Projekt steht in keiner Verbindung zu ESMA und wird von ESMA nicht unterstützt. <a href="https://registers.esma.europa.eu/publication/legalNoticePage">Nutzungsbedingungen des Registers</a>.</p>
+  <p><strong>Preisdaten:</strong> Bundesnetzagentur | SMARD.de, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Day-Ahead-Preis DE/LU, Tageswerte, hier zu Wochenmitteln verrechnet. <a href="https://www.smard.de/home/datennutzung">Hinweise zur Datennutzung</a>.</p>
+  <p><strong>Datenstand:</strong> <span id="footer-stand"></span> · <a class="repo-link" href="#">README und Quellcode</a> · Diagramme mit <a href="https://github.com/leeoniya/uPlot">uPlot</a> (MIT-Lizenz).</p>
+</footer>
+
+<script src="vendor/uplot-1.6.32/uPlot.iife.min.js"></script>
+<script src="data/site.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
