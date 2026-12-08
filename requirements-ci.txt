@@ -1,0 +1,6 @@
+# Nur was die Wochen-Action braucht (fetch.py, validate.py, metrics.py, build_site.py, Tests).
+# Gleiche Versionen wie requirements.txt; numpy kommt sonst ungepinnt mit pandas.
+pandas==3.1.2
+numpy==2.5.5
+requests==2.34.2
+pytest==9.2.0
