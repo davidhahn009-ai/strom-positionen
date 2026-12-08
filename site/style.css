@@ -95,7 +95,7 @@ tfoot td { border-top: 1px solid var(--axis); border-bottom: none; font-weight: 
 .tag { display: inline-block; margin-left: 8px; padding: 0 6px; border: 1px solid var(--axis); border-radius: 4px; font-size: 0.75rem; font-weight: 600; color: var(--ink-2); }
 .row-note { font-size: 0.8rem; font-weight: 400; color: var(--ink-2); max-width: 40ch; margin-top: 2px; }
 
-/* Tabs: ohne JavaScript ist die Leiste ein Inhaltsverzeichnis, alle Abschnitte bleiben sichtbar */
+/* Tabs: ohne JavaScript bleiben alle Abschnitte sichtbar untereinander */
 .tabs {
   max-width: 1040px;
   margin: 16px auto 0;
@@ -123,3 +123,17 @@ tfoot td { border-top: 1px solid var(--axis); border-bottom: none; font-weight: 
   border-bottom: 1px solid var(--surface);
 }
 .panel[hidden] { display: none; }
+
+.scroll-hint { display: none; font-size: 0.8rem; color: var(--ink-2); margin: 4px 0 0; }
+
+/* Schmale Bildschirme: Tabellen scrollen seitlich, statt in hohe, schmale Zeilen zu zerfallen */
+@media (max-width: 640px) {
+  .table-wrap { -webkit-overflow-scrolling: touch; border-right: 3px solid var(--axis); }
+  .table-wrap th.num, .table-wrap td.num { white-space: nowrap; }
+  .table-wrap th { white-space: nowrap; }
+  .table-wrap td:first-child { min-width: 11rem; }
+  .row-note { max-width: 16rem; }
+  .tabs { padding: 0 8px; }
+  .tabs a { padding: 8px 10px; }
+  .scroll-hint { display: block; }
+}

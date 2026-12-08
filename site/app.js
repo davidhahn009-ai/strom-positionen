@@ -230,10 +230,11 @@
     const z = r.z52 == null ? DASH : nf2.format(r.z52);
     let direction = DASH;
     if (r.divergence != null) direction = r.divergence ? "gegenläufig" : "gleichläufig";
-    const label = () => {
+    // Der volle Hinweis steht in der ersten Tabelle, in der zweiten nur ein Verweis.
+    const label = (short) => {
       const cell = el("td", {}, r.label);
       if (r.main) cell.append(el("span", { class: "tag" }, "Hauptkennzahl"));
-      if (r.note) cell.append(el("div", { class: "row-note" }, r.note));
+      if (r.note) cell.append(el("div", { class: "row-note" }, short ? "Nur eingeschränkt aussagekräftig (siehe oben)." : r.note));
       return cell;
     };
     lage.append(el("tr", { class: r.main ? "main-row" : "" },
@@ -244,7 +245,7 @@
       el("td", { class: "num" + (r.z_marked ? " marked" : "") }, r.z_marked ? "◆ " + z : z),
     ));
     groesse.append(el("tr", { class: r.main ? "main-row" : "" },
-      label(),
+      label(true),
       el("td", { class: "num" }, r.d12 == null ? DASH : signed(twh(r.d12), r.d12)),
       el("td", {}, direction),
       el("td", { class: "num" }, r.persons == null ? DASH : nf0.format(r.persons)),
@@ -290,7 +291,8 @@
     const wanted = location.hash.slice(1);
     const active = TAB_IDS.includes(wanted) ? wanted : TAB_IDS[0];
     for (const id of TAB_IDS) {
-      document.getElementById(id).hidden = id !== active;
+      // Die Bereiche heißen "panel-…", damit der Browser beim Anker nicht in die Seite springt.
+      document.getElementById("panel-" + id).hidden = id !== active;
       const link = document.getElementById("tab-" + id);
       if (id === active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -300,10 +302,6 @@
   document.body.classList.add("has-tabs");
   window.addEventListener("hashchange", () => { showTab(); window.scrollTo(0, 0); });
   showTab();
-  // Der Browser springt beim Laden zum Anker; bei einem Tab soll die Tab-Leiste sichtbar bleiben.
-  window.addEventListener("load", () => {
-    if (TAB_IDS.includes(location.hash.slice(1))) window.scrollTo(0, 0);
-  });
 
   // Diagramme an die Fensterbreite anpassen
   let resizeTimer;

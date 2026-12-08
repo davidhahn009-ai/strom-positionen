@@ -17,14 +17,14 @@
 </header>
 
 <nav class="tabs" aria-label="Ansichten">
-  <a href="#woche" id="tab-woche">Diese Woche</a>
-  <a href="#positionen" id="tab-positionen">Positionen</a>
-  <a href="#kennzahlen" id="tab-kennzahlen">Kennzahlen</a>
-  <a href="#daten" id="tab-daten">Über die Daten</a>
+  <a href="#woche" id="tab-woche" aria-controls="panel-woche">Diese Woche</a>
+  <a href="#positionen" id="tab-positionen" aria-controls="panel-positionen">Positionen</a>
+  <a href="#kennzahlen" id="tab-kennzahlen" aria-controls="panel-kennzahlen">Kennzahlen</a>
+  <a href="#daten" id="tab-daten" aria-controls="panel-daten">Über die Daten</a>
 </nav>
 
 <main>
-<div class="panel" id="woche" aria-labelledby="tab-woche">
+<div class="panel" id="panel-woche" role="region" aria-labelledby="tab-woche">
 <section id="woche-inhalt" aria-labelledby="h-woche">
   <h2 id="h-woche">Diese Woche</h2>
   <p id="woche-meta" class="meta"></p>
@@ -39,6 +39,7 @@
       <tfoot></tfoot>
     </table>
   </div>
+  <p class="scroll-hint" aria-hidden="true">Tabelle seitlich wischen für weitere Spalten.</p>
   <p id="woche-preis" class="meta"></p>
 </section>
 
@@ -51,10 +52,11 @@
       <tbody></tbody>
     </table>
   </div>
+  <p class="scroll-hint" aria-hidden="true">Tabelle seitlich wischen für weitere Spalten.</p>
 </section>
 </div>
 
-<div class="panel" id="positionen" aria-labelledby="tab-positionen">
+<div class="panel" id="panel-positionen" role="region" aria-labelledby="tab-positionen">
 <section id="netto" aria-labelledby="h-positionen">
   <h2 id="h-positionen">Netto-Positionen und Akteure je Gruppe</h2>
   <p>Netto = Long − Short. Über null hält die Gruppe mehr Kauf- als Verkaufspositionen. Darunter steht, wie viele Akteure die Gruppe in derselben Woche hatte. Lücken bedeuten: Die Gruppe hatte weniger als fünf Akteure und wurde nicht veröffentlicht.</p>
@@ -73,7 +75,7 @@
 </section>
 </div>
 
-<div class="panel" id="kennzahlen" aria-labelledby="tab-kennzahlen">
+<div class="panel" id="panel-kennzahlen" role="region" aria-labelledby="tab-kennzahlen">
 <section id="kennzahlen-inhalt" aria-labelledby="h-kennzahlen">
   <h2 id="h-kennzahlen">Kennzahlen</h2>
   <p class="notice"><strong>Beschreibende Kennzahlen.</strong> Sie zeigen, wo eine Position im Vergleich zu ihrer eigenen Vergangenheit steht. Die eigene Analyse fand keinen nachweisbaren Vorlauf der Positionen vor dem Preis (<a class="repo-link" href="#">README</a>).</p>
@@ -87,6 +89,7 @@
       <tbody></tbody>
     </table>
   </div>
+  <p class="scroll-hint" aria-hidden="true">Tabelle seitlich wischen für weitere Spalten.</p>
   <h3>Veränderung und Größe</h3>
   <div class="table-wrap">
     <table id="kz-groesse">
@@ -96,6 +99,7 @@
       <tbody></tbody>
     </table>
   </div>
+  <p class="scroll-hint" aria-hidden="true">Tabelle seitlich wischen für weitere Spalten.</p>
   <p id="kz-richtung" class="meta" hidden></p>
   <p id="kz-oi" class="meta"></p>
 
@@ -123,7 +127,7 @@
 </section>
 </div>
 
-<div class="panel" id="daten" aria-labelledby="tab-daten">
+<div class="panel" id="panel-daten" role="region" aria-labelledby="tab-daten">
 <section id="daten-inhalt" aria-labelledby="h-daten">
   <h2 id="h-daten">Über die Daten</h2>
   <h3>Gruppen</h3>
