@@ -133,6 +133,15 @@ open site/index.html
 
 `validate.py` und `build_site.py` brechen bei kaputten Daten ab; die Seite bleibt dann auf dem alten Stand.
 
+### Veröffentlichung über GitHub Pages (vorbereitet, noch nicht aktiv)
+
+Geplante Adressen, Platzhalter bis das Repository angelegt ist:
+
+- Seite: `https://davidhahn009-ai.github.io/strom/`
+- Repository: `https://github.com/davidhahn009-ai/strom`
+
+Auf GitHub Pages wird nur der Ordner `site/` veröffentlicht. Die README-Links der Seite zeigen dort deshalb nicht auf `../README.md`, sondern auf das Repository: Die Action `.github/workflows/weekly.yml` ruft `build_site.py --repo-url https://github.com/<konto>/<repo>#readme` auf und setzt Konto und Repo-Namen selbst ein. Lokal bleibt der Link `../README.md`.
+
 ## Was ich gelernt habe
 
 _Platzhalter, noch auszufüllen:_
