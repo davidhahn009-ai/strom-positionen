@@ -68,7 +68,7 @@
   <div class="table-wrap">
     <table id="kz-groesse">
       <thead>
-        <tr><th scope="col">Reihe</th><th scope="col" class="num">Netto, Veränd. 12 Wochen (TWh)</th><th scope="col">Richtung ggü. Preis, 12 Wochen</th><th scope="col" class="num">Akteure</th><th scope="col" class="num">Ø Brutto je Akteur (GWh)</th><th scope="col" class="num">Ø Netto je Akteur (GWh)</th></tr>
+        <tr><th scope="col">Reihe</th><th scope="col" class="num">Netto, Veränd. 12 Wochen (TWh)</th><th scope="col">Richtung ggü. Preis, 12 Wochen</th><th scope="col" class="num">Akteure</th><th scope="col" class="num">Ø Brutto je Akteur (GWh)</th></tr>
       </thead>
       <tbody></tbody>
     </table>
@@ -85,17 +85,17 @@
     <dt>COT-Index</dt>
     <dd>(aktuell − Minimum) / (Maximum − Minimum) × 100 über die letzten 52 Wochen bzw. 3 Jahre (156 Wochen), die aktuelle Woche eingeschlossen. 0 heißt: niedrigster Wert im Zeitraum, 100: höchster. Der Name stammt von den „Commitments of Traders“-Berichten der US-Aufsicht CFTC.</dd>
     <dt>Z-Score</dt>
-    <dd>(aktuell − Mittelwert) / Standardabweichung über 52 Wochen. ◆ markiert Werte ab einem Betrag von 1,5: Die Position liegt ungewöhnlich weit vom Jahresmittel entfernt. Bei sechs Reihen und wöchentlichen Daten kommt das auch ohne besonderen Anlass regelmäßig vor.</dd>
+    <dd>(aktuell − Mittelwert) / Standardabweichung über 52 Wochen. ◆ markiert Werte ab einem Betrag von 1,5: Die Position liegt ungewöhnlich weit vom Jahresmittel entfernt. Bei mehreren Reihen und wöchentlichen Daten kommt das auch ohne besonderen Anlass regelmäßig vor. Für Wertpapierfirmen und Investmentfonds einzeln gibt es keine Markierung (siehe unten).</dd>
     <dt>Richtung 12 Wochen</dt>
     <dd>Vergleicht, ob Netto-Position und Day-Ahead-Wochenmittel über 12 Wochen in dieselbe Richtung gelaufen sind („gleichläufig“) oder in verschiedene („gegenläufig“). Der Day-Ahead-Preis ist nur eine Näherung, nicht der Future-Preis. Fehlt einer der Preiswerte, bleibt das Feld leer.</dd>
-    <dt>Ø je Akteur</dt>
-    <dd>Gruppensumme geteilt durch die Zahl der Akteure. Brutto = Long + Short. Die Zahl der Akteure zählt Long- und Short-Halter zusammen; die Werte sind daher nur grobe Durchschnitte.</dd>
+    <dt>Ø Brutto je Akteur</dt>
+    <dd>(Long + Short) der Gruppe geteilt durch die Zahl der Akteure. Die Zahl der Akteure zählt Long- und Short-Halter zusammen; der Wert ist daher nur ein grober Durchschnitt. Einen Netto-Wert je Akteur gibt es aus diesem Grund nicht.</dd>
     <dt>Gesamtposition</dt>
     <dd>Summe aller Long-Positionen der veröffentlichten Gruppen, nur in Wochen, in denen die vier Gruppen ifi, ifu, oth und com sichtbar sind.</dd>
     <dt>Wann ein Wert fehlt</dt>
-    <dd>Kein Fenster reicht über den Wechsel von Lots zu MWh (21.04.2023). Reihen mit „Sonstige Finanzinstitute“ beginnen erst am 30.05.2025, weil die Gruppe vorher oft nicht veröffentlicht wurde. Fehlen in einem Fenster mehr als zwei Wochen, bleibt der Wert leer; nichts wird aufgefüllt.</dd>
-    <dt>Vorsicht bei einzelnen Gruppen</dt>
-    <dd>Zwischen „Wertpapierfirmen und Kreditinstitute“ und „Investmentfonds“ springen gelegentlich große Blöcke von einer Gruppe in die andere. Extreme Werte einer dieser Gruppen können daher von der Einteilung kommen; die Summen sind stabiler.</dd>
+    <dd>Kein Fenster reicht über den Wechsel von Lots zu MWh (21.04.2023). Reihen mit „Sonstige Finanzinstitute“ beginnen erst am 30.05.2025, weil die Gruppe vorher oft nicht veröffentlicht wurde. In einem Fenster dürfen höchstens zwei Wochen fehlen, etwa der 26.12.2025, für den es keinen Bericht gibt. Fehlen mehr, bleibt der Wert leer; nichts wird aufgefüllt.</dd>
+    <dt>Hauptkennzahl und einzelne Gruppen</dt>
+    <dd>Die Hauptkennzahl ist die Summe der Finanzakteure. Zwischen „Wertpapierfirmen und Kreditinstitute“ und „Investmentfonds“ springen gelegentlich große Blöcke von einer Gruppe in die andere. Extreme Werte einer dieser Gruppen können daher von der Einteilung kommen; deshalb werden sie nicht markiert, und die Summen sind aussagekräftiger.</dd>
   </dl>
 </section>
 

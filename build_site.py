@@ -33,7 +33,10 @@ import validate
 
 ROOT = Path(__file__).resolve().parent
 SITE_DIR = ROOT / "site"
-REPO_URL = "../README.md"  # lokal; beim Veröffentlichen durch die Repo-Adresse ersetzen
+# Ziel der README-Links auf der Seite. Lokal liegt die README eine Ebene höher;
+# auf GitHub Pages wird nur site/ veröffentlicht, dort übergibt die Action
+# --repo-url mit der Adresse des Repositorys.
+REPO_URL = "../README.md"
 
 GROUP_LABELS = {
     "ifi": "Wertpapierfirmen und Kreditinstitute",
@@ -119,7 +122,7 @@ def update_changes(weekly, previous, changes_path, today):
     return log
 
 
-def build(weekly_path, site_dir=SITE_DIR, today=None):
+def build(weekly_path, site_dir=SITE_DIR, today=None, repo_url=REPO_URL):
     today = today or date.today()
     data_dir = Path(site_dir) / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
@@ -138,7 +141,7 @@ def build(weekly_path, site_dir=SITE_DIR, today=None):
         "groups": {g: GROUP_LABELS[g] for g in fetch.GROUPS},
         "main_start": f"{fetch.MAIN_START:%Y-%m-%d}",
         "chart_start": f"{CHART_START:%Y-%m-%d}",
-        "repo_url": REPO_URL,
+        "repo_url": repo_url,
         "latest": latest_table(weekly),
         "series": chart_series(weekly),
         "changes": changes,
@@ -162,8 +165,12 @@ def main():
     parser = argparse.ArgumentParser(description="Daten der Wochenseite bauen")
     parser.add_argument("weekly", type=Path, help="geprüfte Wochentabelle, z. B. build/weekly.csv")
     parser.add_argument("--site", type=Path, default=SITE_DIR)
+    parser.add_argument("--repo-url", default=REPO_URL,
+                        help="Ziel der README-Links, z. B. https://github.com/<konto>/<repo>#readme")
     args = parser.parse_args()
-    report = build(args.weekly, args.site)
+    if not (args.repo_url.startswith("https://") or args.repo_url == REPO_URL):
+        parser.error("--repo-url muss mit https:// beginnen")
+    report = build(args.weekly, args.site, repo_url=args.repo_url)
     validate.print_report(report)
     print(f"Seite gebaut: {args.site / 'index.html'}")
 

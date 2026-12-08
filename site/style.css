@@ -91,3 +91,6 @@ tfoot td { border-top: 1px solid var(--axis); border-bottom: none; font-weight: 
 .defs dd { margin: 2px 0 0; max-width: 75ch; }
 .marked { font-weight: 600; }
 #kz-lage th, #kz-groesse th { font-size: 0.85rem; }
+.main-row td { background: #f9f9f9; font-weight: 600; }
+.tag { display: inline-block; margin-left: 8px; padding: 0 6px; border: 1px solid var(--axis); border-radius: 4px; font-size: 0.75rem; font-weight: 600; color: var(--ink-2); }
+.row-note { font-size: 0.8rem; font-weight: 400; color: var(--ink-2); max-width: 40ch; margin-top: 2px; }

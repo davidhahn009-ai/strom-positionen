@@ -139,3 +139,36 @@ def test_check_catches_out_of_range(m):
     broken = m.copy()
     broken.loc["2026-01-02", "spec_cot52"] = 50  # vor dem ersten erlaubten Termin
     assert any("Startpunkt" in f for f in metrics.check(broken))
+
+
+# --------------------------------------------------------------------------
+# Was die Seite bekommt
+# --------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def site():
+    return metrics.site_metrics(validate.load(fetch.WEEKLY_CSV))
+
+
+def test_main_series_is_sum_of_financials(site):
+    main = [r for r in site["rows"] if r["main"]]
+    assert [r["key"] for r in main] == ["spec"]
+
+
+def test_ifi_ifu_get_note_instead_of_marking(site):
+    rows = {r["key"]: r for r in site["rows"]}
+    assert abs(rows["ifi"]["z52"]) >= metrics.Z_MARK  # z = −4,69 am 27.11.2026
+    for key in ("ifi", "ifu"):
+        assert rows[key]["z_marked"] is False
+        assert "Umschichtungen" in rows[key]["note"]
+    for key in ("spec", "spec_ifi_ifu", "oth", "com"):
+        assert rows[key]["note"] is None
+
+
+def test_only_gross_per_actor(site):
+    for r in site["rows"]:
+        assert "net_per_actor" not in r
+    spec = next(r for r in site["rows"] if r["key"] == "spec")
+    # (Long + Short) von ifi, ifu, oth am 27.11.2026 geteilt durch 57 + 238 + 8 Akteure
+    gross = 30397709 + 57876197 + 29388469 + 19091499 + 873516 + 1132972
+    assert spec["gross_per_actor"] == round(gross / 303)

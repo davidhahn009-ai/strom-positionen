@@ -81,3 +81,11 @@ def test_broken_table_leaves_site_unchanged(built, tmp_path_factory):
     with pytest.raises(SystemExit):
         build_site.build(path, built, today=date(2026, 12, 10))
     assert (built / "data" / "site.js").read_bytes() == before
+
+
+def test_repo_url_default_and_override(built, tmp_path_factory):
+    assert site_data(built)["repo_url"] == "../README.md"
+    other = tmp_path_factory.mktemp("pages")
+    build_site.build(fetch.WEEKLY_CSV, other, today=date(2026, 12, 8),
+                     repo_url="https://github.com/beispiel/strom#readme")
+    assert site_data(other)["repo_url"] == "https://github.com/beispiel/strom#readme"

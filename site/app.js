@@ -230,20 +230,25 @@
     const z = r.z52 == null ? DASH : nf2.format(r.z52);
     let direction = DASH;
     if (r.divergence != null) direction = r.divergence ? "gegenläufig" : "gleichläufig";
-    lage.append(el("tr", {},
-      el("td", {}, r.label),
+    const label = () => {
+      const cell = el("td", {}, r.label);
+      if (r.main) cell.append(el("span", { class: "tag" }, "Hauptkennzahl"));
+      if (r.note) cell.append(el("div", { class: "row-note" }, r.note));
+      return cell;
+    };
+    lage.append(el("tr", { class: r.main ? "main-row" : "" },
+      label(),
       el("td", { class: "num" }, r.net == null ? DASH : signed(twh(r.net), r.net)),
       el("td", { class: "num" }, r.cot52 == null ? DASH : nf0.format(r.cot52)),
       el("td", { class: "num" }, r.cot156 == null ? DASH : nf0.format(r.cot156)),
       el("td", { class: "num" + (r.z_marked ? " marked" : "") }, r.z_marked ? "◆ " + z : z),
     ));
-    groesse.append(el("tr", {},
-      el("td", {}, r.label),
+    groesse.append(el("tr", { class: r.main ? "main-row" : "" },
+      label(),
       el("td", { class: "num" }, r.d12 == null ? DASH : signed(twh(r.d12), r.d12)),
       el("td", {}, direction),
       el("td", { class: "num" }, r.persons == null ? DASH : nf0.format(r.persons)),
       el("td", { class: "num" }, gwh(r.gross_per_actor)),
-      el("td", { class: "num" }, r.net_per_actor == null ? DASH : signed(gwh(r.net_per_actor), r.net_per_actor)),
     ));
   }
   if (K.price_d12 == null) {

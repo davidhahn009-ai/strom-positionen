@@ -31,6 +31,8 @@ CHANGE_WEEKS = 12
 OI_WEEKS = (4, 12)
 
 # Reihen: Schlüssel -> (Beschriftung, Spalte der Netto-Position, Startpunkt, Gruppen für "je Akteur")
+# "Je Akteur" gibt es nur brutto (Long + Short): Die Personenzahl zählt Long- und
+# Short-Halter zusammen, ein Netto-Wert je Akteur beschriebe nichts Sinnvolles.
 SERIES = {
     "spec": ("Finanzakteure (ifi + ifu + oth)", "spec_net", fetch.MAIN_START, ("ifi", "ifu", "oth")),
     "spec_ifi_ifu": ("Finanzakteure ohne Sonstige (ifi + ifu)", "spec_net_ifi_ifu", fetch.ROBUST_START, ("ifi", "ifu")),
@@ -40,6 +42,13 @@ SERIES = {
     "com": ("Kommerzielle Unternehmen", "com_net", fetch.ROBUST_START, ("com",)),
 }
 OI_GROUPS = ("ifi", "ifu", "oth", "com")  # Gesamtposition nur, wenn alle vier sichtbar sind
+MAIN_SERIES = "spec"  # Hauptkennzahl: Summe der Finanzakteure
+# Zwischen ifi und ifu springen gelegentlich große Blöcke (Umschichtungen in der
+# Meldung). Ihre Einzelwerte bekommen deshalb keine Extremwert-Markierung,
+# sondern einen Hinweis.
+SPLIT_CAVEAT = {"ifi", "ifu"}
+SPLIT_NOTE = ("Wegen Umschichtungen zwischen Wertpapierfirmen und Investmentfonds "
+              "sind die Einzelwerte dieser Gruppe nur eingeschränkt aussagekräftig.")
 
 
 # --------------------------------------------------------------------------
@@ -130,7 +139,6 @@ def metrics_frame(weekly):
         ok = (persons > 0) & (grid.index >= pd.Timestamp(start))
         out[f"{key}_persons"] = persons.where(ok)
         out[f"{key}_gross_per_actor"] = (gross / persons).where(ok)
-        out[f"{key}_net_per_actor"] = (s / persons).where(ok)
 
     visible = pd.concat([grid[f"{g}_long"].notna() for g in OI_GROUPS], axis=1).all(axis=1)
     oi = grid["sum_long"].astype(float).where(visible & (grid["unit"] == "MWh"))
@@ -198,12 +206,13 @@ def site_metrics(weekly):
             "cot52": _num(row[f"{key}_cot52"], 1),
             "cot156": _num(row[f"{key}_cot156"], 1),
             "z52": z,
-            "z_marked": z is not None and abs(z) >= Z_MARK,
+            "z_marked": key not in SPLIT_CAVEAT and z is not None and abs(z) >= Z_MARK,
+            "main": key == MAIN_SERIES,
+            "note": SPLIT_NOTE if key in SPLIT_CAVEAT else None,
             "d12": _num(row[f"{key}_d12"]),
             "divergence": None if pd.isna(row[f"{key}_divergence"]) else bool(row[f"{key}_divergence"]),
             "persons": _num(row[f"{key}_persons"]),
             "gross_per_actor": _num(row[f"{key}_gross_per_actor"], 0),
-            "net_per_actor": _num(row[f"{key}_net_per_actor"], 0),
         })
     hist = m[m["ref_date"].notna() & (m.index >= pd.Timestamp(fetch.ROBUST_START))]
     history = {"t": [int(pd.Timestamp(d).tz_localize("UTC").timestamp()) for d in hist["ref_date"]]}
