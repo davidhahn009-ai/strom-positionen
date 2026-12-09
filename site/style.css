@@ -126,6 +126,14 @@ tfoot td { border-top: 1px solid var(--axis); border-bottom: none; font-weight: 
 
 .scroll-hint { display: none; font-size: 0.8rem; color: var(--ink-2); margin: 4px 0 0; }
 
+/* Aufklappbare Lesehilfe im Tab "Diese Woche" */
+.lesehilfe { margin: 0 0 16px; border: 1px solid var(--axis); border-radius: 6px; background: #f9f9f9; }
+.lesehilfe summary { cursor: pointer; padding: 8px 12px; font-weight: 600; }
+.lesehilfe summary:focus-visible { outline: 2px solid #257de0; outline-offset: 2px; }
+.lesehilfe dl { margin: 0; padding: 0 12px 10px; }
+.lesehilfe dt { font-weight: 600; margin-top: 8px; }
+.lesehilfe dd { margin: 2px 0 0; max-width: 70ch; }
+
 /* Schmale Bildschirme: Tabellen scrollen seitlich, statt in hohe, schmale Zeilen zu zerfallen */
 @media (max-width: 640px) {
   .table-wrap { -webkit-overflow-scrolling: touch; border-right: 3px solid var(--axis); }

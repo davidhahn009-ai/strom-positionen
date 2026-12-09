@@ -89,3 +89,22 @@ def test_repo_url_default_and_override(built, tmp_path_factory):
     build_site.build(fetch.WEEKLY_CSV, other, today=date(2026, 12, 8),
                      repo_url="https://github.com/beispiel/strom#readme")
     assert site_data(other)["repo_url"] == "https://github.com/beispiel/strom#readme"
+
+
+def test_reading_help_box():
+    """Tab "Diese Woche": aufklappbarer Kasten, zugeklappt, alle sieben Begriffe."""
+    import re
+    html = (build_site.SITE_DIR / "index.html").read_text(encoding="utf-8")
+    woche = html.split('id="panel-woche"')[1].split('id="panel-positionen"')[0]
+    box = re.search(r"<details([^>]*)>(.*?)</details>", woche, re.S)
+    assert box, "Kasten fehlt im Tab Diese Woche"
+    assert "open" not in box.group(1)  # standardmäßig zugeklappt
+    assert "<summary>So liest du diese Seite</summary>" in box.group(2)
+    terms = re.findall(r"<dt>(.*?)</dt>", box.group(2))
+    assert terms == ["Long", "Short", "Netto-Position", "Finanzakteure und Commercials",
+                     "COT-Index", "Z-Score", "Day-Ahead-Preis und Future-Preis"]
+    assert len(re.findall(r"<dd>", box.group(2))) == 7
+    # steht oben im Tab, vor der Wochentabelle
+    assert woche.index("<details") < woche.index('id="woche-tabelle"')
+    for banned in ("Kaufsignal", "bullish", "bearish"):
+        assert banned not in box.group(2)
