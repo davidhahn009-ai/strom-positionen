@@ -50,7 +50,15 @@ Abgerufen am 08.12.2026, letzter Stichtag 27.11.2026.
 **Quellenangaben**
 
 - Positionsdaten: **Quelle: ESMA, Register der wöchentlichen Positionsberichte (Art. 58 MiFID II).** Die Registerinformationen wurden hier umgerechnet und weiterverarbeitet: gefiltert auf ein Produkt, Netto-Positionen, Summen und Wochenveränderungen berechnet, unterdrückte Gruppen als fehlend behandelt. Die Originaldaten sind kostenlos im ESMA-Register abrufbar. Dieses Projekt steht in keiner Verbindung zu ESMA und wird von ESMA nicht unterstützt.
-- Preisdaten: **Bundesnetzagentur | SMARD.de**, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). Die Tageswerte wurden hier zu Wochenmitteln verrechnet. Hinweis der Bundesnetzagentur: Die Lizenzierung der Großhandelspreise wird derzeit rechtlich überprüft (Stand 08.12.2026, siehe Datennutzung).
+- Preisdaten: **Bundesnetzagentur | SMARD.de**, Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). Die Tageswerte wurden hier zu Wochenmitteln verrechnet. Hinweis der Bundesnetzagentur: Die Lizenzierung der Großhandelspreise wird derzeit im Festlegungsverfahren HEDWIG rechtlich überprüft (Stand 10.12.2026, siehe [Datennutzung](https://www.smard.de/home/datennutzung)).
+
+**Lizenz**
+
+- **Code** (Python, HTML, CSS, JavaScript dieses Projekts): MIT-Lizenz, siehe [LICENSE](LICENSE).
+- **Daten** (`data/clean/weekly.csv`, `site/data/` und die daraus erzeugten Grafiken): Die MIT-Lizenz gilt dafür nicht. Es gelten die Bedingungen der Quellen: für die Positionsdaten die [Nutzungsbedingungen des ESMA-Registers](https://registers.esma.europa.eu/publication/legalNoticePage), für die Preisdaten CC BY 4.0 mit der Namensnennung „Bundesnetzagentur | SMARD.de“.
+- **uPlot** in `site/vendor/uplot-1.6.32/`: MIT-Lizenz von Leon Sorokin, siehe die dortige `LICENSE`.
+
+Nicht-kommerzielles Lernprojekt, keine Handelsempfehlung.
 
 ## Methode
 
@@ -119,6 +127,10 @@ Achtung: `fetch.py` überschreibt `data/clean/weekly.csv`. In einem frischen Klo
 | `build_site.py` | baut die Daten der Wochenseite (`site/data/`) |
 | `metrics.py` | beschreibende Kennzahlen für die Seite (COT-Index, Z-Score, Richtung, Gesamtposition) |
 | `site/` | Wochenseite: `index.html`, `app.js`, `style.css`, uPlot 1.6.32 (MIT) in `site/vendor/` |
+| `.github/workflows/weekly.yml` | wöchentliche Action: holen, prüfen, bauen, auf GitHub Pages veröffentlichen |
+| `requirements-ci.txt` | Pakete nur für die Action |
+| `PLAN_1_2.md` | Plan für den Tab „Strommarkt“ (noch nicht gebaut) |
+| `LICENSE` | MIT-Lizenz für den Code |
 
 ## Wochenseite
 
@@ -133,12 +145,12 @@ open site/index.html
 
 `validate.py` und `build_site.py` brechen bei kaputten Daten ab; die Seite bleibt dann auf dem alten Stand.
 
-### Veröffentlichung über GitHub Pages (vorbereitet, noch nicht aktiv)
+### Veröffentlichung über GitHub Pages
 
-Geplante Adressen, Platzhalter bis das Repository angelegt ist:
+- Seite: https://davidhahn009-ai.github.io/strom-positionen/
+- Repository: https://github.com/davidhahn009-ai/strom-positionen
 
-- Seite: `https://davidhahn009-ai.github.io/strom/`
-- Repository: `https://github.com/davidhahn009-ai/strom`
+Die Action `.github/workflows/weekly.yml` aktualisiert die Seite donnerstags früh; sie lässt sich unter „Actions“ auch von Hand starten. Schlägt ein Schritt fehl, bleibt die alte Seite stehen.
 
 Auf GitHub Pages wird nur der Ordner `site/` veröffentlicht. Die README-Links der Seite zeigen dort deshalb nicht auf `../README.md`, sondern auf das Repository: Die Action `.github/workflows/weekly.yml` ruft `build_site.py --repo-url https://github.com/<konto>/<repo>#readme` auf und setzt Konto und Repo-Namen selbst ein. Lokal bleibt der Link `../README.md`.
 
