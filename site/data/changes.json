@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "detected_on": "2026-12-24",
+    "ref_date": "2026-11-27",
+    "groups": [],
+    "price_changed": true,
+    "status": "NEWT",
+    "register_pub_utc": "2026-12-01T07:00:04Z",
+    "previous_pub_utc": "2026-12-01T07:00:04Z"
+  }
+]
